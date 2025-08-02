@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Xmail – Inscription</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at center, #00316b, #001628);
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      animation: float 10s ease-in-out infinite;
+    }
+    .bubble:nth-child(1) { top: 15%; left: 20%; width: 110px; height: 110px; }
+    .bubble:nth-child(2) { top: 65%; left: 60%; width: 150px; height: 150px; }
+    .bubble:nth-child(3) { top: 40%; left: 45%; width: 90px; height: 90px; }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-20px); }
+    }
+
+    #logo-bubble {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      padding: 12px 24px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.3);
+      font-weight: bold;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(18px);
+      border-radius: 24px;
+      padding: 40px 50px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.2);
+      width: 350px;
+    }
+
+    .card h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #66b0ff;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-size: 1rem;
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.5);
+    }
+
+    .email-group {
+      display: flex;
+      margin: 10px 0;
+    }
+
+    .email-group input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px 0 0 12px;
+      border: none;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-size: 1rem;
+    }
+
+    .email-group .domain {
+      padding: 12px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 0 12px 12px 0;
+      font-weight: bold;
+      color: white;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      width: 48%;
+    }
+
+    button:hover {
+      background: rgba(255,255,255,0.25);
+      transform: scale(1.05);
+    }
+
+    #register-msg {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+    }
+
+    .link a {
+      color: #66b0ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    #signature {
+      position: absolute;
+      bottom: 20px;
+      right: 30px;
+      font-size: 0.8rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+
+  <div id="logo-bubble">Xmail</div>
+
+  <div class="card">
+    <h2>Inscription</h2>
+    <input id="name" type="text" placeholder="Nom et prénom" />
+    <label style="margin-top:10px;">Écrivez une étiquette d'email que vous voulez :</label>
+    <div class="email-group">
+      <input id="username" type="text" placeholder="Identifiant" />
+      <div class="domain">@xmail.xpi</div>
+    </div>
+    <input id="password" type="password" placeholder="Mot de passe" />
+    <div class="buttons">
+      <button onclick="window.location.href='login.html'">Annuler</button>
+      <button onclick="registerUser()">S’inscrire</button>
+    </div>
+    <div id="register-msg"></div>
+    <div class="link">Déjà inscrit ? <a href="login.html">Se connecter</a></div>
+  </div>
+
+  <div id="signature">xxpolomi</div>
+
+  <script>
+    const AIRTABLE_API_KEY = 'patP7O8DHM79JtWzV.57d1a76812c5a7f264664d7d7d620451c5b1dfc9fcd5c26c086319190e164008';
+    const BASE_ID = 'app4YjE1rYckOENau';
+    const AIRTABLE_URL = `https://api.airtable.com/v0/app4YjE1rYckOENau/Comptes`;
+
+    const HEADERS = {
+      'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+      'Content-Type': 'application/json'
+    };
+
+    async function registerUser() {
+      const name     = document.getElementById('name').value.trim();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const msg      = document.getElementById('register-msg');
+
+      msg.textContent = '';
+
+      const idPattern = /^[A-Za-z0-9._-]+$/;
+      if (!name || !username.match(idPattern)) {
+        msg.textContent = 'Identifiant invalide.';
+        return;
+      }
+
+      if (password.length < 6 ||
+          (password.match(/[A-Z]/g)||[]).length < 2 ||
+          !/[!@#\$%\^&\*]/.test(password)) {
+        msg.textContent = 'Mot de passe trop faible.';
+        return;
+      }
+
+      const email = `${username}@xmail.xpi`;
+      const record = {
+        fields: {
+          NomComplet: name,
+          Email: email,
+          MotDePasse: password,
+          Initiale: name.charAt(0).toUpperCase()
+        }
+      };
+
+      try {
+        await fetch(AIRTABLE_URL, {
+          method: 'POST',
+          headers: HEADERS,
+          body: JSON.stringify(record)
+        });
+        msg.textContent = 'Inscription réussie !';
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      } catch {
+        msg.textContent = 'Erreur d’inscription.';
+            const user = JSON.parse(localStorage.getItem('xmailUser'));
+      
+            if (user && user.Email) {
+      const session = {
+        connecté: true,
+        email: user.Email,
+        nom: user.NomComplet || '',
+        dateConnexion: new Date().toISOString()
+      };
+      localStorage.setItem('xmailSession', JSON.stringify(session));
+    }
+      }
+    }
+  </script>
+</body>
+</html>

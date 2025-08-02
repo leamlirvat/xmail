@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Xmail – Mon compte</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #01172c, #003366);
+      color: white;
+      padding: 30px;
+    }
+    h1 {
+      color: #66b0ff;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 5px;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      background: #66b0ff;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+    }
+    .message {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mon compte</h1>
+
+  <label for="nomcomplet">Nom complet</label>
+  <input type="text" id="nomcomplet" />
+
+  <label for="email">Adresse email</label>
+  <div style="display: flex; align-items: center; gap: 5px;">
+    <input type="text" id="email" style="flex:1;" />
+    <span>@xmail.xpi</span>
+  </div>
+
+  <label for="password">Mot de passe</label>
+  <input type="password" id="password" />
+
+  <button onclick="enregistrer()">Enregistrer</button>
+  <button onclick="window.location.href='main.html'">Retour</button>
+  <div class="message" id="message"></div>
+
+  <script>
+    const AIRTABLE_API_KEY = 'patP7O8DHM79JtWzV.57d1a76812c5a7f264664d7d7d620451c5b1dfc9fcd5c26c086319190e164008';
+    const BASE_ID = 'app4YjE1rYckOENau';
+    const HEADERS = {
+      'Authorization': 'Bearer ' + AIRTABLE_API_KEY,
+      'Content-Type': 'application/json'
+    };
+    const user = JSON.parse(localStorage.getItem('xmailUser'));
+    const EMAIL_OLD = user.Email;
+
+    if (!user) window.location.href = 'login.html';
+
+    document.getElementById('nomcomplet').value = user.NomComplet || '';
+    document.getElementById('email').value = user.Email.split('@')[0];
+    document.getElementById('password').value = user.Password || '';
+
+    async function enregistrer() {
+      const nomComplet = document.getElementById('nomcomplet').value.trim();
+      const newEmail = document.getElementById('email').value.trim() + '@xmail.xpi';
+      const password = document.getElementById('password').value.trim();
+      const messageDiv = document.getElementById('message');
+
+      if (!nomComplet || !newEmail || !password) {
+        messageDiv.textContent = 'Tous les champs sont requis.';
+        return;
+      }
+
+      // Vérifie si l'email existe déjà
+      const existing = await fetch(`https://api.airtable.com/v0/${BASE_ID}/compte?filterByFormula=${encodeURIComponent(`{Email}="${newEmail}"`)}`, { headers: HEADERS });
+      const existData = await existing.json();
+      if (existData.records.length > 0 && newEmail !== EMAIL_OLD) {
+        messageDiv.textContent = 'Email existante';
+        return;
+      }
+
+      // Supprimer ancien compte
+      const oldID = user.id;
+      await fetch(`https://api.airtable.com/v0/${BASE_ID}/compte/${oldID}`, {
+        method: 'DELETE',
+        headers: HEADERS
+      });
+
+      // Créer nouveau compte
+      const newUserRes = await fetch(`https://api.airtable.com/v0/${BASE_ID}/compte`, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({
+          fields: {
+            NomComplet: nomComplet,
+            Email: newEmail,
+            Password: password,
+          }
+        })
+      });
+      const newUserData = await newUserRes.json();
+
+      // Mise à jour des messages envoyés (Destinataire)
+      const msgRes = await fetch(`https://api.airtable.com/v0/${BASE_ID}/MessagesEnvoyés?filterByFormula=${encodeURIComponent(`{Destinataire}="${EMAIL_OLD}"`)}`, { headers: HEADERS });
+      const msgData = await msgRes.json();
+      for (const rec of msgData.records) {
+        await fetch(`https://api.airtable.com/v0/${BASE_ID}/MessagesEnvoyés/${rec.id}`, {
+          method: 'PATCH',
+          headers: HEADERS,
+          body: JSON.stringify({ fields: { Destinataire: newEmail } })
+        });
+      }
+
+      // Mise à jour localStorage
+      localStorage.setItem('xmailUser', JSON.stringify({
+        id: newUserData.id,
+        NomComplet: nomComplet,
+        Email: newEmail,
+        Password: password,
+      }));
+
+      messageDiv.textContent = 'Compte mis à jour avec succès !';
+    }
+  </script>
+</body>
+</html>

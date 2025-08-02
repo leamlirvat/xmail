@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Xmail – Accueil</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #062350, #011427);
+      color: white;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(16px);
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+    }
+
+    .profile {
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+      user-select: none;
+    }
+
+    .circle-itial {
+      width: 50px;
+      height: 5ni0px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      position: relative;
+      z-index: 10;
+      transition: background 0.3s ease;
+    }
+
+    .circle-initial:hover {
+      background: rgba(255,255,255,0.35);
+    }
+
+    .profile-name {
+      font-size: 1rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .profile-menu {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.85);
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.7);
+      width: 160px;
+      display: none;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .profile-menu button {
+      background: none;
+      border: none;
+      color: white;
+      padding: 12px 16px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      text-align: left;
+    }
+
+    .profile-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .profile-menu button:hover {
+      background: rgba(255,255,255,0.15);
+    }
+
+    .sidebar button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .sidebar button:hover {
+      background: rgba(255,255,255,0.25);
+      transform: scale(1.04);
+    }
+
+    .inbox {
+      flex: 1;
+      padding: 40px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .inbox h2 {
+      font-size: 1.2rem;
+      color: #66b0ff;
+      margin-bottom: 20px;
+    }
+
+    .message {
+      background: rgba(255,255,255,0.1);
+      padding: 12px 16px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+
+    .message:hover {
+      background: rgba(255,255,255,0.2);
+      cursor: default;
+    }
+
+    .message-content {
+      flex: 1;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .menu-dots {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .menu-dots span {
+      display: block;
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .context-menu {
+      position: absolute;
+      top: 30px;
+      right: 10px;
+      background: rgba(0,0,0,0.8);
+      border-radius: 8px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.5);
+      color: white;
+      z-index: 1000;
+      display: none;
+      min-width: 120px;
+      font-size: 0.9rem;
+      flex-direction: column;
+    }
+
+    .context-menu button {
+      background: none;
+      border: none;
+      color: white;
+      text-align: left;
+      padding: 8px 12px;
+      width: 100%;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .context-menu button:last-child {
+      border-bottom: none;
+    }
+
+    .context-menu button:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    #signature {
+      position: absolute;
+      bottom: 15px;
+      right: 20px;
+      font-size: 0.8rem;
+      opacity: 0.3;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="profile" id="profile-container">
+      <div class="circle-initial" id="user-initial" title="Options utilisateur">?</div>
+      <div class="profile-name" id="user-name">Nom Prénom</div>
+      <div class="profile-menu" id="profile-menu">
+        <button id="btn-account">Mon compte</button>
+        <button id="btn-logout">Se déconnecter</button>
+      </div>
+    </div>
+    <button onclick="window.location.href='compose.html'">Nouveau message</button>
+    <button onclick="window.location.href='mainms.html'">Messages Supprimés</button>
+    <button onclick="window.location.href='mainme.html'">Messages Envoyées</button>
+  </div>
+
+  <div class="inbox">
+    <h2>Boîte de réception</h2>
+    <div id="messagesContainer"></div>
+  </div>
+
+  <div id="signature">xxpolomi</div>
+
+  <script>
+    const AIRTABLE_API_KEY = 'patP7O8DHM79JtWzV.57d1a76812c5a7f264664d7d7d620451c5b1dfc9fcd5c26c086319190e164008';
+    const BASE_ID = 'app4YjE1rYckOENau';
+    const TABLE = 'MessagesEnvoyés';
+    const AIRTABLE_URL = `https://api.airtable.com/v0/${BASE_ID}/${TABLE}`;
+    const HEADERS = {
+      'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+      'Content-Type': 'application/json'
+    };
+
+    const user = JSON.parse(localStorage.getItem('xmailUser'));
+    if (!user || !user.Email) {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('user-name').textContent = user.NomComplet;
+    document.getElementById('user-initial').textContent = user.Initiale || '?';
+    
+    function logout() {
+      localStorage.removeItem('xmailUser');
+      window.location.href = 'login.html';
+    }
+
+    function closeAllContextMenus() {
+      document.querySelectorAll('.context-menu').forEach(menu => menu.style.display = 'none');
+      document.getElementById('profile-menu').style.display = 'none';
+    }
+
+    function createContextMenu(messageId) {
+      const menu = document.createElement('div');
+      menu.className = 'context-menu';
+
+      const replyBtn = document.createElement('button');
+      replyBtn.textContent = 'Répondre';
+      replyBtn.onclick = (e) => {
+        e.stopPropagation();
+        localStorage.setItem('replyMessageId', messageId);
+        window.location.href = 'R3.html';
+      };
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'Supprimer';
+      deleteBtn.onclick = (e) => {
+        e.stopPropagation();
+        // AJOUT : enregistrer l'ID complet Airtable dans localStorage
+        localStorage.setItem('messageToDelete', messageId);
+        window.location.href = 'ms.html';
+      };
+
+      menu.appendChild(replyBtn);
+      menu.appendChild(deleteBtn);
+
+      return menu;
+    }
+
+    function renderMessages(messages) {
+      const list = document.getElementById('messagesContainer');
+      list.innerHTML = '';
+      if (messages.length === 0) {
+        list.innerHTML = '<p>Aucun message reçu.</p>';
+        return;
+      }
+
+      messages.forEach(({ id, fields }) => {
+        const div = document.createElement('div');
+        div.className = 'message';
+
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        content.innerHTML = `<strong>${fields.Objet || '(Sans sujet)'}</strong><br/><small>De : ${fields.Expéditeur}</small><p>${fields.Message || ''}</p>`;
+        content.onclick = () => {
+          localStorage.setItem('selectedMessageId', id);
+          window.location.href = 'read.html';
+        };
+
+        const dots = document.createElement('div');
+        dots.className = 'menu-dots';
+        dots.innerHTML = `<span></span><span></span><span></span>`;
+
+        const contextMenu = createContextMenu(id);
+        div.appendChild(content);
+        div.appendChild(dots);
+        div.appendChild(contextMenu);
+
+        dots.onclick = (e) => {
+          e.stopPropagation();
+          closeAllContextMenus();
+          contextMenu.style.display = 'flex';
+        };
+
+        list.appendChild(div);
+      });
+    }
+
+    async function fetchMessages() {
+      try {
+        const response = await fetch(`${AIRTABLE_URL}?filterByFormula=SEARCH('${user.Email}', {Destinataire})`, { headers: HEADERS });
+        if (!response.ok) throw new Error('Erreur API Airtable');
+        const data = await response.json();
+        renderMessages(data.records);
+      } catch (err) {
+        console.error(err);
+        document.getElementById('messagesContainer').innerHTML = '<p>Erreur lors du chargement des messages.</p>';
+      }
+    }
+
+    document.getElementById('user-initial').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById('profile-menu');
+      menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
+    });
+
+    document.body.addEventListener('click', () => closeAllContextMenus());
+
+    document.getElementById('btn-account').onclick = () => window.location.href = 'A6.html';
+    document.getElementById('btn-logout').onclick = () => logout();
+
+    fetchMessages();
+  </script>
+</body>
+</html>

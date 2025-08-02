@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Suppression du message</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #062350, #011427);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+    .loader {
+      display: flex;
+      gap: 10px;
+    }
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background-color: white;
+      animation: bounce 0.8s infinite ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1.0); }
+    }
+
+    .status {
+      margin-top: 20px;
+      font-size: 1.2em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+  <div class="status" id="status">Suppression du message...</div>
+
+  <script>
+    const airtableApiKey = "patP7O8DHM79JtWzV.57d1a76812c5a7f264664d7d7d620451c5b1dfc9fcd5c26c086319190e164008"; // 🔁 Remplace ceci
+    const baseId = "app4YjE1rYckOENau";         // 🔁 Remplace ceci
+    const tableMessages = "MessagesEnvoyés";
+    const tableTrash = "MessagesSupprimés";
+
+    const messageId = localStorage.getItem("messageToDelete");
+
+    const headers = {
+      Authorization: `Bearer ${airtableApiKey}`,
+      "Content-Type": "application/json"
+    };
+
+    const statusEl = document.getElementById("status");
+
+    async function supprimerMessage() {
+      if (!messageId) {
+        window.location.href = "main.html";
+        return;
+      }
+
+      try {
+        // Étape 1 : récupérer le message original
+        const res = await fetch(`https://api.airtable.com/v0/${baseId}/${tableMessages}/${messageId}`, {
+          headers
+        });
+
+        if (!res.ok) throw new Error("Erreur récupération message");
+
+        const messageData = await res.json();
+        const fields = messageData.fields;
+
+        // Préparation des données à copier
+        const dataToCopy = {
+          fields: {
+            Expéditeur: fields.Expéditeur || "",
+            Destinataire: fields.Destinataire || "",
+            Objet: fields.Objet || "",
+            Message: fields.Message || "",
+            R: fields.R || "",
+            DateHeure: fields.DateHeure || ""
+          }
+        };
+
+        statusEl.textContent = "Copie dans MessagesSupprimés...";
+
+        // Étape 2 : copier dans MessagesSupprimés
+        const copyRes = await fetch(`https://api.airtable.com/v0/${baseId}/${tableTrash}`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(dataToCopy)
+        });
+
+        if (!copyRes.ok) throw new Error("Erreur lors de la copie");
+
+        statusEl.textContent = "Suppression du message original...";
+
+        // Étape 3 : supprimer dans MessagesEnvoyés
+        const deleteRes = await fetch(`https://api.airtable.com/v0/${baseId}/${tableMessages}/${messageId}`, {
+          method: "DELETE",
+          headers
+        });
+
+        if (!deleteRes.ok) throw new Error("Erreur suppression message original");
+
+        statusEl.textContent = "Message supprimé avec succès.";
+
+        // Attente courte puis redirection
+        setTimeout(() => {
+          localStorage.removeItem("messageToDelete");
+          window.location.href = "main.html";
+        }, 1500);
+
+      } catch (error) {
+        console.error(error);
+        window.location.href = "main.html";
+      }
+    }
+
+    supprimerMessage();
+  </script>
+</body>
+</html>

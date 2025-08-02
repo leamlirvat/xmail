@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Condition d'utilisation xmail</title>
+<style>
+   body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at center, #00316b, #001628);
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+/* Bulles décoratives en arrière-plan */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      animation: float 12s ease-in-out infinite;
+    }
+    .bubble:nth-child(1) { top: 10%; left: 15%; width: 120px; height: 120px; }
+    .bubble:nth-child(2) { top: 70%; left: 70%; width: 160px; height: 160px; }
+    .bubble:nth-child(3) { top: 40%; left: 50%; width: 100px; height: 100px; }
+    .bubble:nth-child(4) { top: 85%; left: 88%; width: 170px; height: 170px; }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-20px); }
+    }
+
+    /* Bulle flottante Xmail */
+    #logo-bubble {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      padding: 12px 24px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.3);
+      font-weight: bold;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+    }
+    .btn {
+      display: block;
+      width: 200px;
+      margin: 10px auto;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .btn:hover {
+      background: rgba(255,255,255,0.25);
+      transform: scale(1.05);
+    }
+    /* Signature */
+    #signature {
+      position: absolute;
+      bottom: 20px;
+      right: 30px;
+      font-size: 0.8rem;
+      opacity: 0.5;
+    }
+    </style>
+   </head>
+  <body>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+      <div id="header">
+       <div id="logo-bubble">Xmail</div>
+       /*Terminer de noter le chemain vers le fichier CC.html pour le boutton retour et rêgler grace a la console en html*\
+       <button class="btn" onclick="window.location.href='CC.html'">Retour</<button>
+      </div>
+      <div id="container">
+         <h2>Condition d'utilisation imposé par xxpolomi (Leam lirvat).Créateur et leader du nom et groupe xxpolomi et de les application certifiées par xxpolomi et reconnaisable avec le xxp ou xx ou un x devant le nom de l'application</h2>
+             <br>
+         <h2>1-</h2>
+             <p>Tout les utilisateurs seront obligées de regarder ces condition car en cas de non respect des consignes des sancion
+             seront appliqué en foncion de l'erreur commise par l'utilateur au sein de nos applications et de nos serveurs</p>
+             <br>
+         <h2>2-</h2>
+               <h2>Condition a propos de l'utilisation de nos serveur</h2>
+             <p>L'application est encore en developpement, donc le cryptage de vos mails et de vos information de connection son en cours 
+             de construction car nous réfelchisons encors a la manière de crypter les caractère pour que ils soivent sécurisé et unique a nous
+             pour que tout autre personne essayant de décrypter les caractères prenne un maximum de temps pour le decrypter pournous laisser le temps
+             de retirer le hackeur de nos serveurs, ou meme ne pas reussir a le decrypter.</p>
+             <p> Si vous envoyez un mail sur nôtre application les messages seront enregistrée dans nos serveur pour que si des propoes gênant ou
+             des information pouvent offancer certaines personne les messages ne seront pas lue ni enregistrée autre part que nos serveur et aucune
+             image ou video de vos messages ou information de connections serons divigulée sur les reseau sociaux ou sur nos sites web.</p>
+             <p>Nous detecterons tout bug ou fails commis au sein de nos serveur que ce soit sur les reseaux sociaux ou autre la personne seras banni
+             de nos serveur et noté dans une liste et signalée au forces de l'ordre si besoin car nous avons aussi des reseau social qui aussi ne
+             portent pas forcément nôtre nom ou liens avec xxpolomi .</p>
+             <p>Les utilisateurs qui supprimerons des mail. Les mails serons consérvées dans un autre serveur dediées au élement supprimées au sein de nos applications
+             pendant un delait de 3 Mois mais qui ne serons jamais lue appart si un questionaire ou un contrôle a lieux.Si le messgae supprimée contien des  
+             contenues offosent pour les utilisateur l'expediteur du message envoyée sera signalé si besoin au forces de l'ordre et les information de l'utilisateur
+             concerné.</p>
+             <h2>3-</h2>
+       <div class="signature">xxpolomi</div>
+      </div>
+   </body>
+</html>

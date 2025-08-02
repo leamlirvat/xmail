@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Xmail – Message</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #062350, #011427);
+      color: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 40px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .subject {
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .date {
+      font-size: 1rem;
+      color: #88c5ff;
+    }
+
+    .content {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .content p {
+      font-size: 1rem;
+      line-height: 1.6rem;
+    }
+
+    #signature {
+      margin-top: 30px;
+      text-align: right;
+      font-size: 0.8rem;
+      opacity: 0.3;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(255,255,255,0.25);
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="subject" id="subject">Objet</div>
+    <div class="date" id="date">Date</div>
+  </header>
+
+  <div class="content">
+    <p id="body">Chargement du contenu...</p>
+  </div>
+
+  <button onclick="window.location.href='main.html'">Retour</button>
+
+  <div id="signature">xxpolomi</div>
+
+  <script>
+    const AIRTABLE_API_KEY = 'patP7O8DHM79JtWzV.57d1a76812c5a7f264664d7d7d620451c5b1dfc9fcd5c26c086319190e164008';
+    const BASE_ID = 'app4YjE1rYckOENau';
+    const TABLE = 'MessagesEnvoyés';
+    const URL = `https://api.airtable.com/v0/app4YjE1rYckOENau/MessagesEnvoyés`;
+    const HEADERS = {
+      'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+      'Content-Type': 'application/json'
+    };
+
+    const messageId = localStorage.getItem('selectedMessageId');
+
+    async function loadMessage() {
+      if (!messageId) {
+        document.getElementById('body').textContent = 'Aucun message sélectionné.';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${URL}/${messageId}`, { headers: HEADERS });
+        const data = await res.json();
+
+        const f = data.fields;
+        document.getElementById('subject').textContent = f.Objet || '(Sans sujet)';
+        document.getElementById('date').textContent = f.DateHeure ? new Date(f.DateHeure).toLocaleString() : 'Date inconnue';
+        document.getElementById('body').textContent = f.Message || 'Message vide.';
+      } catch {
+        document.getElementById('body').textContent = 'Erreur de chargement.';
+      }
+    }
+
+    loadMessage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Xmail – Nouveau message</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: radial-gradient(circle at top left, #062350, #011427);
+      color: white;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 270px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px) saturate(180%);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 20px;
+    }
+
+    .circle-initial {
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .profile-name {
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .sidebar button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar button:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .content {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      position: relative;
+    }
+
+    .content h2 {
+      font-size: 1.2rem;
+      color: #66b0ff;
+    }
+
+    input, textarea {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1rem;
+      color: white;
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .field-wrapper {
+      position: relative;
+    }
+
+    .email-status {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+    }
+
+    .email-valid {
+      color: #00ffcc;
+    }
+
+    .email-invalid {
+      color: #ff8080;
+    }
+
+    .notification {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      backdrop-filter: blur(8px);
+      transition: opacity 0.3s ease;
+      display: none;
+    }
+
+    #signature {
+      position: absolute;
+      bottom: 20px;
+      right: 30px;
+      font-size: 0.8rem;
+      opacity: 0.4;
+    }
+
+    .loader {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.9rem;
+      display: none;
+      color: #88c9ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="circle-initial" id="user-initial">?</div>
+    <div class="profile-name" id="user-name">Nom Prénom</div>
+    <button onclick="sendMessage()">Envoyer</button>
+    <button onclick="retour()">Retour</button>
+    <button onclick="logout()">Se déconnecter</button>
+  </div>
+
+  <div class="content">
+    <h2>Nouveau message</h2>
+    <div class="loader" id="loader">📤 Envoi en cours...</div>
+    <div class="field-wrapper">
+      <input id="dest" type="email" placeholder="Destinataire" list="emailList" oninput="verifyEmail()" autocomplete="off">
+      <span id="email-status" class="email-status"></span>
+      <datalist id="emailList"></datalist>
+    </div>
+    <input id="subject" type="text" placeholder="Objet">
+    <textarea id="body" placeholder="Message..."></textarea>
+    <div class="notification" id="notify"></div>
+  </div>
+
+  <div id="signature">xxpolomi</div>
+
+  <script>
+    const AIRTABLE_API_KEY = 'patP7O8DHM79JtWzV.57d1a76812c5a7f264664d7d7d620451c5b1dfc9fcd5c26c086319190e164008';
+    const BASE_ID = 'app4YjE1rYckOENau';
+    const URL_MESSAGES = `https://api.airtable.com/v0/${BASE_ID}/MessagesEnvoyés`;
+    const URL_COMPTES = `https://api.airtable.com/v0/${BASE_ID}/Comptes`;
+    const HEADERS = {
+      'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+      'Content-Type': 'application/json'
+    };
+
+    const user = JSON.parse(localStorage.getItem('xmailUser'));
+    if (!user || !user.Email) {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('user-name').textContent = user.NomComplet || 'Utilisateur';
+    document.getElementById('user-initial').textContent = user.Prenom ? user.Prenom[0].toUpperCase() : '?';
+
+    function logout() {
+      localStorage.removeItem('xmailUser');
+      window.location.href = 'login.html';
+    }
+
+    function retour() {
+      window.location.href = 'main.html';
+    }
+
+    async function verifyEmail() {
+      const dest = document.getElementById('dest').value.trim();
+      const statusIcon = document.getElementById('email-status');
+      if (!dest) {
+        statusIcon.textContent = '';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${URL_COMPTES}?filterByFormula=${encodeURIComponent(`{Email}='${dest}'`)}`, { headers: HEADERS });
+        const data = await res.json();
+        if (data.records && data.records.length) {
+          statusIcon.textContent = '✔';
+          statusIcon.className = 'email-status email-valid';
+        } else {
+          statusIcon.textContent = '✖';
+          statusIcon.className = 'email-status email-invalid';
+        }
+      } catch (err) {
+        statusIcon.textContent = '';
+        console.error('Error verifying email:', err);
+      }
+    }
+
+    function showNotify(text, success) {
+      const notify = document.getElementById('notify');
+      notify.textContent = text;
+      notify.style.background = success ? 'rgba(0, 180, 140, 0.3)' : 'rgba(180, 0, 0, 0.3)';
+      notify.style.display = 'block';
+    }
+
+    async function sendMessage() {
+      const dest = document.getElementById('dest').value.trim();
+      const subj = document.getElementById('subject').value.trim();
+      const body = document.getElementById('body').value.trim();
+      const notify = document.getElementById('notify');
+      const loader = document.getElementById('loader');
+
+      notify.style.display = 'none';
+      loader.style.display = 'block';
+
+      if (!dest || !subj || !body) {
+        loader.style.display = 'none';
+        showNotify('Tous les champs sont requis.', false);
+        return;
+      }
+
+      try {
+        const check = await fetch(`${URL_COMPTES}?filterByFormula=${encodeURIComponent(`{Email}='${dest}'`)}`, { headers: HEADERS });
+        const data = await check.json();
+
+        if (!data.records || !data.records.length) {
+          loader.style.display = 'none';
+          showNotify('Destinataire inconnu ou incorrect ❌', false);
+          return;
+        }
+
+        const record = {
+          fields: {
+            Expéditeur: user.Email,
+            Destinataire: dest,
+            Objet: subj,
+            Message: body,
+            DateHeure: new Date().toISOString()
+          }
+        };
+
+        const response = await fetch(URL_MESSAGES, {
+          method: 'POST',
+          headers: HEADERS,
+          body: JSON.stringify(record)
+        });
+
+        if (!response.ok) throw new Error('Failed to send message');
+
+        showNotify('Message envoyé ✅', true);
+        document.getElementById('dest').value = '';
+        document.getElementById('subject').value = '';
+        document.getElementById('body').value = '';
+        document.getElementById('email-status').textContent = '';
+        loader.style.display = 'none';
+
+        setTimeout(() => window.location.href = 'main.html', 1500);
+      } catch (err) {
+        loader.style.display = 'none';
+        showNotify('Erreur lors de l\'envoi.', false);
+        console.error('Error sending message:', err);
+      }
+    }
+
+    async function loadDestinataires() {
+      try {
+        const res = await fetch(URL_COMPTES, { headers: HEADERS });
+        const data = await res.json();
+        const list = document.getElementById('emailList');
+        list.innerHTML = '';
+        if (data.records) {
+          data.records.forEach(rec => {
+            if (rec.fields && rec.fields.Email) {
+              const opt = document.createElement('option');
+              opt.value = rec.fields.Email;
+              list.appendChild(opt);
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Impossible de charger les suggestions de destinataires:', err);
+      }
+    }
+
+    loadDestinataires();
+  </script>
+</body>
+</html>

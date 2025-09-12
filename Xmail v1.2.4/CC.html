@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Choix de condition d'utilisation</title>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      if (window.location.hostname === 'xmail-x0.netlify.app') {
+        await OneSignal.init({
+          appId: "be5425a3-6491-4641-bb73-7c7b67320a7f",
+        });
+      }
+    });
+  </script>
+  <style>
+    :root {
+      --primary-color: #0a74da;
+      --secondary-color: #66b0ff;
+      --background-gradient: radial-gradient(circle at center, #00316b, #001628);
+      --glass-bg: rgba(255,255,255,0.12);
+      --glass-border: rgba(255,255,255,0.2);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--background-gradient);
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Bulles décoratives en arrière-plan */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(20px);
+      animation: float 12s ease-in-out infinite;
+    }
+    .bubble:nth-child(1) { top: 10%; left: 15%; width: 120px; height: 120px; }
+    .bubble:nth-child(2) { top: 70%; left: 70%; width: 160px; height: 160px; }
+    .bubble:nth-child(3) { top: 40%; left: 50%; width: 100px; height: 100px; }
+    .bubble:nth-child(4) { top: 85%; left: 65%; width: 170px; height: 170px; }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%     { transform: translateY(-20px); }
+    }
+
+    /* Bulle flottante Xmail */
+    #logo-bubble {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      padding: 12px 24px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.3);
+      font-weight: bold;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+    }
+
+    /* Carte centrale */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 40px 60px;
+      text-align: center;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+      border: 1px solid var(--glass-border);
+    }
+
+    .card h1 {
+      margin-bottom: 30px;
+      font-size: 2rem;
+      color: var(--secondary-color);
+    }
+
+    .btn {
+      display: block;
+      width: 200px;
+      margin: 10px auto;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: var(--glass-bg);
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid var(--glass-border);
+    }
+
+    .btn:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Signature */
+    #signature {
+      position: absolute;
+      bottom: 20px;
+      right: 30px;
+      font-size: 0.8rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+<div id="logo-bubble">Xmail</div>
+  <div class="card">
+    <h1>Informations</h1>
+    <button class="btn" onclick="window.location.href='1C.html'">Condition</button>
+    <button class="btn" onclick="window.location.href='inf.html'">Information detaillée du site web</button>
+    <button class="btn" onclick="window.location.href='index.html'">Retour</button>
+  </div>
+
+  <div id="signature">xxpolomi</div>
+</script>
+</body>
+</html>

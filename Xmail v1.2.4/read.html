@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Xmail – Message</title>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      if (window.location.hostname === 'xmail-x0.netlify.app') {
+        await OneSignal.init({
+          appId: "be5425a3-6491-4641-bb73-7c7b67320a7f",
+        });
+      }
+    });
+  </script>
+  <style>
+    :root {
+      --primary-color: #0a74da;
+      --secondary-color: #66b0ff;
+      --background-gradient: radial-gradient(circle at center, #00316b, #001628);
+      --glass-bg: rgba(255,255,255,0.12);
+      --glass-border: rgba(255,255,255,0.2);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255,255,255,0.7);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--background-gradient);
+      color: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 40px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .subject {
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    .date {
+      font-size: 1rem;
+      color: var(--secondary-color);
+    }
+
+    .content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+      overflow-y: auto;
+      flex: 1;
+      border: 1px solid var(--glass-border);
+    }
+
+    .content p {
+      font-size: 1rem;
+      line-height: 1.6rem;
+    }
+
+    #signature {
+      margin-top: 30px;
+      text-align: right;
+      font-size: 0.8rem;
+      opacity: 0.3;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--glass-bg);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid var(--glass-border);
+    }
+
+    button:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="subject" id="subject">Objet</div>
+    <div class="date" id="date">Date</div>
+  </header>
+
+  <div class="content">
+    <p id="body">Chargement du contenu...</p>
+  </div>
+
+  <button onclick="window.location.href='main.html'">Retour</button>
+
+  <div id="signature">xxpolomi</div>
+
+  <script>
+    const AIRTABLE_API_KEY = 'patP7O8DHM79JtWzV.57d1a76812c5a7f264664d7d7d620451c5b1dfc9fcd5c26c086319190e164008';
+    const BASE_ID = 'app4YjE1rYckOENau';
+    const TABLE = 'MessagesEnvoyés';
+    const URL = `https://api.airtable.com/v0/app4YjE1rYckOENau/MessagesEnvoyés`;
+    const HEADERS = {
+      'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
+      'Content-Type': 'application/json'
+    };
+
+    const messageId = localStorage.getItem('selectedMessageId');
+
+    async function loadMessage() {
+      if (!messageId) {
+        document.getElementById('body').textContent = 'Aucun message sélectionné.';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${URL}/${messageId}`, { headers: HEADERS });
+        const data = await res.json();
+
+        const f = data.fields;
+        document.getElementById('subject').textContent = f.Objet || '(Sans sujet)';
+        document.getElementById('date').textContent = f.DateHeure ? new Date(f.DateHeure).toLocaleString() : 'Date inconnue';
+        document.getElementById('body').textContent = f.Message || 'Message vide.';
+      } catch {
+        document.getElementById('body').textContent = 'Erreur de chargement.';
+      }
+    }
+
+    loadMessage();
+
+    // Service Worker et notifications
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => console.log('SW registered'))
+        .catch(error => console.log('SW registration failed'));
+    }
+
+    // Notifications
+    if ('Notification' in window) {
+      Notification.requestPermission();
+    }
+    const CACHE_NAME = 'xmail-cache-v1';
+const urlsToCache = [
+  '/',
+  '/index.html',
+  '/styles.css',
+  '/script.js',
+  // autres fichiers importants
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(urlsToCache))
+  );
+});
+
+// Activer et prendre le contrôle immédiatement
+self.addEventListener('activate', event => {
+  event.waitUntil(self.clients.claim());
+});
+
+// Intercepter les requêtes et répondre avec le cache si possible
+self.addEventListener('fetch', event => {
+  event.respondWith(
+    caches.match(event.request)
+      .then(resp => resp || fetch(event.request))
+  );
+});
+  </script>
+</body>
+</html>
